@@ -1,4 +1,5 @@
 require('dotenv').config();
+const bcrypt = require('bcryptjs');
 const { Pool } = require('pg');
 
 // Verifica se a URL do banco aponta para o computador local
@@ -83,6 +84,10 @@ const inicializarTabelas = async () => {
     const resultadoCentros = await pool.query("SELECT COUNT(*) FROM centros_distribuicao");
     if (parseInt(resultadoCentros.rows[0].count) === 0) {
       console.log("🌱 Banco vazio detectado. Inserindo dados de teste...");
+
+      // Gera o hash com custo 8 (igual ao seu Controller)
+  const senhaAdminHash = await bcrypt.hash('admin123', 8);
+  const senhaDoadorHash = await bcrypt.hash('doador123', 8);
       
       await pool.query(`
         INSERT INTO centros_distribuicao (nome, endereco, cidade, telefone, responsavel) VALUES 
@@ -94,12 +99,12 @@ const inicializarTabelas = async () => {
         INSERT INTO categorias (nome) VALUES ('Alimentos'), ('Higiene Pessoal'), ('Limpeza');
       `);
 
-      await pool.query(`
-        INSERT INTO usuarios (nome, email, senha, tipo, centro_id) VALUES 
-        ('Rafael Raizer', 'rafael@admin.com', 'admin123', 'ADMIN', 1),
-        ('Carlos Souza', 'carlos@admin.com', 'admin123', 'ADMIN', 2),
-        ('Marcia Raizer', 'marcinha@gmail.com', 'doador123', 'DOADOR', NULL);
-      `);
+await pool.query(`
+    INSERT INTO usuarios (nome, email, senha, tipo, centro_id) VALUES 
+    ('Rafael Raizer', 'rafael@admin.com', '${senhaAdminHash}', 'ADMIN', 1),
+    ('Carlos Souza', 'carlos@admin.com', '${senhaAdminHash}', 'ADMIN', 2),
+    ('Marcia Raizer', 'marcinha@gmail.com', '${senhaDoadorHash}', 'DOADOR', NULL);
+  `);
 
       await pool.query(`
         INSERT INTO necessidades (centro_id, categoria_id, item_nome, quantidade_objetivo, quantidade_atual, prioridade) VALUES 
