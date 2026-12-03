@@ -31,12 +31,14 @@ class NecessidadesController {
   async update(req, res) {
     try {
       const { id } = req.params;
-      const { centro_id_item } = req.body;
+     const centroAlvo = req.body.centro_id ?? req.body.centro_id_item;
 
       // Verificação de segurança: Só ADMIN ou o centro responsável atualiza
-      if (req.userTipo !== 'ADMIN' && req.userCentroId !== centro_id_item) {
-        return res.status(403).json({ error: 'Acesso negado. Você não tem permissão para atualizar este item.' });
-      }
+    if (req.userTipo !== 'ADMIN' && req.userCentroId !== centroAlvo) {
+      return res.status(403).json({
+        error: 'Acesso negado. Você não tem permissão para atualizar este item.'
+      });
+    }
       const atualizado = await NecessidadeModels.update(id, req.body);
       return res.json(atualizado);
     } catch (err) {
