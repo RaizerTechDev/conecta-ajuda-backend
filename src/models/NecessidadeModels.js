@@ -105,7 +105,7 @@ async findAll() {
           quantidade_atual = $3, 
           prioridade = $4, 
           status = $5, 
-          categoria_id = $6
+          categoria_id = $6,
           centro_id = $7,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $8 
