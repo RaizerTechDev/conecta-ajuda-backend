@@ -70,7 +70,7 @@ async findAll() {
   }
 
   async update(id, data) {
-  const { item_nome, quantidade_objetivo, quantidade_atual, prioridade, status, categoria_nome } = data;
+  const { item_nome, quantidade_objetivo, quantidade_atual, centro_id, prioridade, status, categoria_nome } = data;
 
   const novoStatus = Number(quantidade_atual) >= Number(quantidade_objetivo) ? 'CONCLUIDO' : 'ATIVO';
 
@@ -106,8 +106,10 @@ async findAll() {
           prioridade = $4, 
           status = $5, 
           categoria_id = $6
-      WHERE id = $7 
-      RETURNING *
+          centro_id = $7,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = $8 
+      RETURNING *          
     `;
     
     const values = [
@@ -117,6 +119,7 @@ async findAll() {
       prioridade, 
       novoStatus, 
       categoria_id, 
+      centro_id
       id
     ];
 
