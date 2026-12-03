@@ -119,7 +119,7 @@ async findAll() {
       prioridade, 
       novoStatus, 
       categoria_id, 
-      centro_id
+      centro_id,
       id
     ];
 
